@@ -37,18 +37,29 @@ if (typeof window !== "undefined") {
 }
 
 export const demoAuth = {
-  async login(identifier: string, password: string): Promise<string | null> {
-    const id = identifier.trim();
-    let email = id.toLowerCase();
-    if (!id.includes("@")) {
-      // Phone login: find the account's email, then sign in normally.
-      // Runs entirely in the browser so it works on any host (e.g. Vercel).
-      const { data } = await supabase.rpc("email_for_phone", { _phone: id });
-      if (!data) return "Invalid login credentials";
-      email = data as string;
+  async login(
+    identifier: string,
+    password: string,
+  ): Promise<"invalid_credentials" | "email_not_confirmed" | "unavailable" | null> {
+    try {
+      const id = identifier.trim();
+      let email = id.toLowerCase();
+      if (!id.includes("@")) {
+        // Phone login resolves the account's email using the public phone lookup.
+        const { data, error } = await supabase.rpc("email_for_phone", { _phone: id });
+        if (error) return "unavailable";
+        if (!data) return "invalid_credentials";
+        email = data;
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (!error) return null;
+      if (error.code === "email_not_confirmed") return "email_not_confirmed";
+      if (error.code === "invalid_credentials") return "invalid_credentials";
+      return "unavailable";
+    } catch {
+      return "unavailable";
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error ? error.message : null;
   },
   async signup(
     email: string,

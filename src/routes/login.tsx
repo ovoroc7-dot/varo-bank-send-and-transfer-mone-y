@@ -26,9 +26,11 @@ function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const identifierRequired = touched && identifier.trim() === "";
+  const passwordRequired = passwordTouched && password === "";
 
   return (
     <div className="flex min-h-dvh flex-col bg-white px-5 pt-[max(14px,env(safe-area-inset-top))] pb-[max(28px,env(safe-area-inset-bottom))]">
@@ -49,15 +51,25 @@ function LoginScreen() {
         onSubmit={async (e) => {
           e.preventDefault();
           setTouched(true);
+          setPasswordTouched(true);
           if (!identifier.trim() || !password) return;
           setBusy(true);
           setError(null);
-          const err = await demoAuth.login(identifier.trim(), password);
-          setBusy(false);
-          if (err) {
-            setError("That email, phone number or password doesn't match our records.");
-          } else {
-            navigate({ to: "/", replace: true });
+          try {
+            const result = await demoAuth.login(identifier.trim(), password);
+            if (result === "invalid_credentials") {
+              setError("That email, phone number or password doesn't match our records.");
+            } else if (result === "email_not_confirmed") {
+              setError("Confirm your email address before logging in.");
+            } else if (result === "unavailable") {
+              setError("We couldn't sign you in right now. Check your connection and try again.");
+            } else {
+              navigate({ to: "/", replace: true });
+            }
+          } catch {
+            setError("We couldn't sign you in right now. Check your connection and try again.");
+          } finally {
+            setBusy(false);
           }
         }}
       >
@@ -69,7 +81,10 @@ function LoginScreen() {
           type="text"
           autoComplete="username" inputMode="email"
           value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
+          onChange={(e) => {
+            setIdentifier(e.target.value);
+            setError(null);
+          }}
           onBlur={() => setTouched(true)}
           aria-invalid={identifierRequired}
           aria-describedby={identifierRequired ? "identifier-error" : undefined}
@@ -87,13 +102,23 @@ function LoginScreen() {
         <label htmlFor="password" className="mt-6 block text-[17px] font-bold text-black">
           Password
         </label>
-        <div className="mt-2 flex h-[64px] w-full items-center rounded-[8px] border border-[#8e8e93] px-4 focus-within:border-primary">
+        <div
+          className={`mt-2 flex h-[64px] w-full items-center rounded-[8px] border px-4 focus-within:border-primary ${
+            passwordRequired ? "border-2 border-[#d64541]" : "border-[#8e8e93]"
+          }`}
+        >
           <input
             id="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setError(null);
+            }}
+            onBlur={() => setPasswordTouched(true)}
+            aria-invalid={passwordRequired}
+            aria-describedby={passwordRequired ? "password-error" : undefined}
             className="h-full flex-1 bg-transparent text-[17px] text-black outline-none"
           />
           <button
@@ -104,6 +129,12 @@ function LoginScreen() {
             <Eye className="size-[24px] text-black" strokeWidth={1.8} />
           </button>
         </div>
+        {passwordRequired ? (
+          <p id="password-error" className="mt-2 flex items-center gap-1.5 text-[15px] text-[#d64541]">
+            <AlertCircle className="size-[18px] shrink-0 fill-[#d64541] text-white" />
+            Required
+          </p>
+        ) : null}
 
         {error ? (
           <p className="mt-3 text-[14px] text-[#c0392b]">{error}</p>
