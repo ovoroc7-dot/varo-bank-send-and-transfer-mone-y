@@ -1,5 +1,6 @@
 ## Current request
-- [ ] Fix login attempts being rejected by tracing email and phone sign-in paths.
+- [ ] Verify email and phone sign-in for existing and new app accounts after the hosted backend is resumed (currently blocked: backend paused).
+- [ ] Confirm Vercel environment variables and allowed return URLs for the deployed sign-in domain.
 - [ ] Audit the app’s main user flows and fix verified defects.
 - [ ] Check deployment compatibility and settings needed for Vercel, including existing deployments.
 - [ ] Verify transfer amount entry and numeric keypad fit short phone viewports.
