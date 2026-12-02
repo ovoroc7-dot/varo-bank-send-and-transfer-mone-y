@@ -23,6 +23,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -54,6 +55,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account?: string
           amount: number
@@ -94,8 +96,14 @@ export type Database = {
     }
     Functions: {
       email_for_phone: { Args: { _phone: string }; Returns: string }
-      reverse_all_expired_pending_transactions: { Args: never; Returns: number }
-      reverse_expired_pending_transactions: { Args: never; Returns: number }
+      reverse_all_expired_pending_transactions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      reverse_expired_pending_transactions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
