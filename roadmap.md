@@ -1,6 +1,7 @@
 ## Current request
-- [ ] Verify email and phone sign-in for existing and new app accounts after the hosted backend is resumed (currently blocked: backend paused).
-- [ ] Confirm Vercel environment variables and allowed return URLs for the deployed sign-in domain.
+- [ ] Preserve sign-in for existing app accounts and support new app accounts across devices.
+- [ ] Add a working password recovery path for existing accounts.
+- [ ] Verify sign-in behavior on the current deployment and identify any Vercel configuration limits.
 - [ ] Audit the app’s main user flows and fix verified defects.
 - [ ] Check deployment compatibility and settings needed for Vercel, including existing deployments.
 - [ ] Verify transfer amount entry and numeric keypad fit short phone viewports.
