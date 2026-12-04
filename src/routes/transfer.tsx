@@ -206,7 +206,7 @@ function TransferScreen() {
   }
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-white pb-[env(safe-area-inset-bottom)]">
+    <div className="relative flex min-h-dvh flex-col bg-white pb-[env(safe-area-inset-bottom)]">
       <header className="flex shrink-0 items-center gap-4 px-4 py-2">
         <button
           type="button"
@@ -276,7 +276,7 @@ function TransferScreen() {
         </button>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-4 pt-1 pb-1">
+      <div className="grid min-h-48 flex-1 grid-cols-3 grid-rows-4 pt-1 pb-1">
         {keys.map((k) => (
           <button
             key={k}
